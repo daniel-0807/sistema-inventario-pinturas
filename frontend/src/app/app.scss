@@ -1,0 +1,93 @@
+// Estilos principales de la aplicación
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+// Navegación
+.navbar {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  
+  .navbar-brand {
+    font-weight: 600;
+    font-size: 1.25rem;
+    
+    i {
+      margin-right: 8px;
+      color: #ffc107;
+    }
+  }
+  
+  .nav-link {
+    font-weight: 500;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: translateY(-1px);
+    }
+    
+    &.active {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+    }
+    
+    i {
+      margin-right: 6px;
+    }
+  }
+}
+
+// Contenido principal
+.main-content {
+  flex: 1;
+  background-color: #f8f9fa;
+}
+
+// Footer
+.footer {
+  margin-top: auto;
+  border-top: 1px solid #dee2e6;
+  
+  .text-muted {
+    font-size: 0.875rem;
+    
+    i {
+      margin: 0 4px;
+      color: #007bff;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .navbar-brand {
+    font-size: 1.1rem;
+  }
+  
+  .nav-link {
+    padding: 0.75rem 1rem;
+  }
+}
+
+// Animaciones globales
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.main-content {
+  animation: fadeIn 0.5s ease-out;
+}
+
+// Override Bootstrap para personalización
+:host {
+  --bs-primary: #007bff;
+  --bs-primary-rgb: 0, 123, 255;
+}

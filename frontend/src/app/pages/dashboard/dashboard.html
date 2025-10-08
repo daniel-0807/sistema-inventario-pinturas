@@ -1,0 +1,336 @@
+<div class="container-fluid py-4">
+  <!-- Header del Dashboard -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-tachometer-alt"></i> Dashboard - Inventario de Pinturas
+      </h1>
+      <p class="text-muted">Panel de control del sistema de inventario</p>
+    </div>
+  </div>
+
+  <!-- Alertas de Error -->
+  <div class="row mb-3" *ngIf="error">
+    <div class="col-12">
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>Error:</strong> {{ error }}
+        <button type="button" class="btn-close" (click)="error = ''" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div class="row mb-3" *ngIf="isLoading">
+    <div class="col-12 text-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="mt-2">Cargando datos del dashboard...</p>
+    </div>
+  </div>
+
+  <!-- Métricas del Dashboard -->
+  <div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                Total Productos
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">{{ totalProducts }}</div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-boxes fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                Categorías
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">{{ totalCategories }}</div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-tags fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                Stock Bajo
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">{{ lowStockProducts }}</div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                Valor Inventario
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                ${{ totalInventoryValue | number:'1.2-2' }}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Productos -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+          <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-list"></i> Lista de Productos
+          </h6>
+          <button class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Nuevo Producto
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive" *ngIf="products.length > 0">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Nombre</th>
+                  <th>Categoría</th>
+                  <th>Stock</th>
+                  <th>Estado</th>
+                  <th>Precio Costo</th>
+                  <th>Precio Venta</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let product of products">
+                  <td>{{ product.sku }}</td>
+                  <td>
+                    <strong>{{ product.name }}</strong>
+                    <br>
+                    <small class="text-muted">{{ product.description }}</small>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary">
+                      {{ getCategoryName(product.category?.id || 0) }}
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <span class="fw-bold">{{ product.stock | number:'1.2-2' }}</span>
+                    <br>
+                    <small class="text-muted">{{ product.unit }}</small>
+                  </td>
+                  <td class="text-center">
+                    <span class="fw-bold" [ngClass]="getStockClass(product)">
+                      {{ getStockStatus(product) }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    ${{ product.costPrice | number:'1.2-2' }}
+                  </td>
+                  <td class="text-end">
+                    ${{ product.salePrice | number:'1.2-2' }}
+                  </td>
+                  <td class="text-center">
+                    <div class="btn-group" role="group">
+                      <!-- Botón Editar -->
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="openEditModal(product)"
+                        title="Editar producto">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      <!-- Botón Eliminar -->
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="openDeleteModal(product)"
+                        title="Eliminar producto">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Mensaje cuando no hay productos -->
+          <div *ngIf="products.length === 0 && !isLoading" class="text-center py-4">
+            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No hay productos registrados</h5>
+            <p class="text-muted">Comienza agregando tu primer producto al inventario.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Edición -->
+<div class="modal fade" [class.show]="showEditModal" [style.display]="showEditModal ? 'block' : 'none'" 
+     tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true" *ngIf="showEditModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editModalLabel">
+          <i class="fas fa-edit"></i> Editar Producto
+        </h5>
+        <button type="button" class="btn-close" (click)="closeEditModal()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="editSku" class="form-label">SKU *</label>
+              <input type="text" class="form-control" id="editSku" 
+                     [(ngModel)]="productForm.sku" name="sku" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="editName" class="form-label">Nombre *</label>
+              <input type="text" class="form-control" id="editName" 
+                     [(ngModel)]="productForm.name" name="name" required>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="editDescription" class="form-label">Descripción</label>
+            <textarea class="form-control" id="editDescription" rows="3"
+                      [(ngModel)]="productForm.description" name="description"></textarea>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="editCategory" class="form-label">Categoría</label>
+              <select class="form-select" id="editCategory" [(ngModel)]="productForm.category" name="category">
+                <option [ngValue]="undefined">Seleccionar categoría</option>
+                <option *ngFor="let category of categories" [ngValue]="category">
+                  {{ category.name }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="editUnit" class="form-label">Unidad</label>
+              <select class="form-select" id="editUnit" [(ngModel)]="productForm.unit" name="unit">
+                <option value="unit">Unidad</option>
+                <option value="kg">Kilogramo</option>
+                <option value="lt">Litro</option>
+                <option value="mt">Metro</option>
+                <option value="m2">Metro cuadrado</option>
+                <option value="m3">Metro cúbico</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label for="editCostPrice" class="form-label">Precio Costo</label>
+              <input type="number" class="form-control" id="editCostPrice" step="0.01" min="0"
+                     [(ngModel)]="productForm.costPrice" name="costPrice">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="editSalePrice" class="form-label">Precio Venta</label>
+              <input type="number" class="form-control" id="editSalePrice" step="0.01" min="0"
+                     [(ngModel)]="productForm.salePrice" name="salePrice">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="editStock" class="form-label">Stock</label>
+              <input type="number" class="form-control" id="editStock" step="0.01" min="0"
+                     [(ngModel)]="productForm.stock" name="stock">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="editReorderPoint" class="form-label">Punto de Reorden</label>
+              <input type="number" class="form-control" id="editReorderPoint" step="0.01" min="0"
+                     [(ngModel)]="productForm.reorderPoint" name="reorderPoint">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeEditModal()">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="button" class="btn btn-primary" (click)="saveProduct()" [disabled]="isLoading">
+          <i class="fas fa-save"></i> 
+          <span *ngIf="!isLoading">Guardar Cambios</span>
+          <span *ngIf="isLoading">Guardando...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Confirmación de Eliminación -->
+<div class="modal fade" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'" 
+     tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true" *ngIf="showDeleteModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="deleteModalLabel">
+          <i class="fas fa-exclamation-triangle"></i> Confirmar Eliminación
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeDeleteModal()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center">
+          <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+          <h5>¿Estás seguro de que deseas eliminar este producto?</h5>
+          <p class="text-muted mb-4">
+            <strong>{{ deletingProduct?.name }}</strong><br>
+            <small>SKU: {{ deletingProduct?.sku }}</small>
+          </p>
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()" [disabled]="isLoading">
+          <i class="fas fa-trash"></i>
+          <span *ngIf="!isLoading">Eliminar</span>
+          <span *ngIf="isLoading">Eliminando...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay para modales -->
+<div class="modal-backdrop fade show" *ngIf="showEditModal || showDeleteModal"></div>
