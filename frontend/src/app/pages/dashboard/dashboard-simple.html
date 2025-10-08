@@ -19,8 +19,15 @@
   
   <!-- Tabla simple de productos con botones -->
   <div class="card" *ngIf="products.length > 0">
-    <div class="card-header">
-      <h5><i class="fas fa-list"></i> Productos con Botones de Acción</h5>
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="fas fa-list"></i> Productos con Botones de Acción</h5>
+      <button 
+        type="button" 
+        class="btn btn-success btn-sm"
+        (click)="openCreateModal()"
+        title="Agregar nuevo producto">
+        <i class="fas fa-plus"></i> Nuevo Producto
+      </button>
     </div>
     <div class="card-body">
       <div class="table-responsive">
@@ -70,8 +77,17 @@
   </div>
   
   <!-- Mensaje cuando no hay productos -->
-  <div *ngIf="products.length === 0 && !isLoading" class="alert alert-warning">
-    <i class="fas fa-exclamation-triangle"></i> No hay productos para mostrar
+  <div *ngIf="products.length === 0 && !isLoading" class="alert alert-warning text-center">
+    <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+    <h5>No hay productos para mostrar</h5>
+    <p>Comienza agregando tu primer producto al inventario.</p>
+    <button 
+      type="button" 
+      class="btn btn-success"
+      (click)="openCreateModal()"
+      title="Agregar primer producto">
+      <i class="fas fa-plus"></i> Agregar Primer Producto
+    </button>
   </div>
   
   <!-- Debug info -->
@@ -141,6 +157,115 @@
         </button>
         <button type="button" class="btn btn-danger" (click)="confirmDelete()">
           <i class="fas fa-trash"></i> Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Creación de Producto -->
+<div class="modal fade show" *ngIf="showCreateModal" style="display: block; background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">
+          <i class="fas fa-plus"></i> Agregar Nuevo Producto
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeCreateModal()"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="createSku" class="form-label">SKU *</label>
+              <input type="text" class="form-control" id="createSku" 
+                     [(ngModel)]="productForm.sku" name="sku" required
+                     placeholder="Ej: PINTU-001">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="createName" class="form-label">Nombre *</label>
+              <input type="text" class="form-control" id="createName" 
+                     [(ngModel)]="productForm.name" name="name" required
+                     placeholder="Ej: Pintura Blanca Interior">
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="createDescription" class="form-label">Descripción</label>
+            <textarea class="form-control" id="createDescription" rows="3"
+                      [(ngModel)]="productForm.description" name="description"
+                      placeholder="Descripción detallada del producto"></textarea>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="createCategory" class="form-label">Categoría</label>
+              <select class="form-select" id="createCategory" [(ngModel)]="productForm.category" name="category">
+                <option [ngValue]="undefined">Seleccionar categoría</option>
+                <option *ngFor="let category of categories" [ngValue]="category">
+                  {{ category.name }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="createUnit" class="form-label">Unidad</label>
+              <select class="form-select" id="createUnit" [(ngModel)]="productForm.unit" name="unit">
+                <option value="unit">Unidad</option>
+                <option value="kg">Kilogramo</option>
+                <option value="lt">Litro</option>
+                <option value="gal">Galón</option>
+                <option value="mt">Metro</option>
+                <option value="m2">Metro cuadrado</option>
+                <option value="m3">Metro cúbico</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label for="createCostPrice" class="form-label">Precio Costo *</label>
+              <input type="number" class="form-control" id="createCostPrice" step="0.01" min="0"
+                     [(ngModel)]="productForm.costPrice" name="costPrice" required
+                     placeholder="0.00">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="createSalePrice" class="form-label">Precio Venta</label>
+              <input type="number" class="form-control" id="createSalePrice" step="0.01" min="0"
+                     [(ngModel)]="productForm.salePrice" name="salePrice"
+                     placeholder="0.00">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="createStock" class="form-label">Stock Inicial</label>
+              <input type="number" class="form-control" id="createStock" step="0.01" min="0"
+                     [(ngModel)]="productForm.stock" name="stock"
+                     placeholder="0.00">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label for="createReorderPoint" class="form-label">Punto de Reorden</label>
+              <input type="number" class="form-control" id="createReorderPoint" step="0.01" min="0"
+                     [(ngModel)]="productForm.reorderPoint" name="reorderPoint"
+                     placeholder="0.00">
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>Nota:</strong> Los campos marcados con (*) son obligatorios.
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeCreateModal()">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-success" 
+          (click)="createProduct()" 
+          [disabled]="isLoading || !productForm.name || !productForm.sku">
+          <i class="fas fa-save"></i> 
+          <span *ngIf="!isLoading">Crear Producto</span>
+          <span *ngIf="isLoading">Creando...</span>
         </button>
       </div>
     </div>

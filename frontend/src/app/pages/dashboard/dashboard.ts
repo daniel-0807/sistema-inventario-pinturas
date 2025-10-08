@@ -29,10 +29,12 @@ export class Dashboard implements OnInit {
   // ===== MODALES Y FORMULARIOS =====
   showEditModal = false;
   showDeleteModal = false;
+  showCreateModal = false;
   editingProduct: Product | null = null;
   deletingProduct: Product | null = null;
+  isCreating = false;
   
-  // Producto para edición
+  // Producto para edición/creación
   productForm: Product = {
     id: 0,
     sku: '',
@@ -184,6 +186,61 @@ export class Dashboard implements OnInit {
         error: (error) => {
           console.error('❌ [Dashboard] Error eliminando producto:', error);
           this.error = 'Error al eliminar el producto';
+          this.isLoading = false;
+        }
+      });
+  }
+
+  // ===== FUNCIONES DE CREACIÓN =====
+  
+  openCreateModal(): void {
+    console.log('➕ [Dashboard] Abriendo modal de creación de producto');
+    this.isCreating = true;
+    this.resetForm();
+    this.showCreateModal = true;
+  }
+
+  closeCreateModal(): void {
+    console.log('❌ [Dashboard] Cerrando modal de creación');
+    this.showCreateModal = false;
+    this.isCreating = false;
+    this.resetForm();
+  }
+
+  createProduct(): void {
+    if (!this.productForm.name || !this.productForm.sku) {
+      console.error('❌ [Dashboard] Faltan campos requeridos');
+      this.error = 'Por favor completa los campos requeridos (SKU y Nombre)';
+      return;
+    }
+
+    console.log('➕ [Dashboard] Creando nuevo producto:', this.productForm);
+    this.isLoading = true;
+    this.error = '';
+
+    // Crear una copia del producto sin el ID para la creación
+    const newProduct: Product = {
+      sku: this.productForm.sku,
+      name: this.productForm.name,
+      description: this.productForm.description,
+      category: this.productForm.category,
+      unit: this.productForm.unit,
+      costPrice: this.productForm.costPrice,
+      salePrice: this.productForm.salePrice,
+      stock: this.productForm.stock,
+      reorderPoint: this.productForm.reorderPoint
+    };
+
+    this.productService.createProduct(newProduct)
+      .subscribe({
+        next: (response) => {
+          console.log('✅ [Dashboard] Producto creado exitosamente:', response);
+          this.closeCreateModal();
+          this.loadDashboardData(); // Recargar datos
+        },
+        error: (error) => {
+          console.error('❌ [Dashboard] Error creando producto:', error);
+          this.error = error.error?.message || 'Error al crear el producto';
           this.isLoading = false;
         }
       });
